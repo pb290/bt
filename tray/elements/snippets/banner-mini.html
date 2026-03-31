@@ -1,0 +1,44 @@
+
+
+    {% set lazy_class = swiper ? 'swiper-lazy' : 'lazyload' %}
+    {% set show = settings.show_mini_banner %}
+    {% set miniBanners = utils.is_mobile ? banners.extra2.slides : banners.extra1.slides %}
+
+    {% if show %}
+        {% if utils.is_mobile ? settings.mini_mobile_01 or settings.mini_mobile_02 or settings.mini_mobile_03 or settings.mini_mobile_04 : settings.mini_01 or settings.mini_02 or settings.mini_03 or settings.mini_04 %}
+            <div class="container teste">
+                <div id="mini-banner" class="banners-grid flex justify-between four">
+                    {% for i in 1..4 %}
+                        {% set img_mini = utils.is_mobile ?  attribute(settings, 'mini_mobile_0'~i) : attribute(settings, 'mini_0'~i) %}
+                        {% set link_mini = attribute(settings, 'mini_link_0'~i) %}
+
+                        {% if img_mini %}
+                        <div class="item swiper-slide">
+                            <a href="{{ link_mini }}" rel="noopener noreferrer">
+                                <img {% if notLazy %}class="{{ lazy_class }}" src="{{ asset('img/empty.png') }}" data-{% endif %}src="{{ asset(img_mini)|split('?')[0] }}" alt="Banner">
+                            </a>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    {% else %}
+
+        {% if miniBanners %}
+            <div class="container">
+                <div id="mini-banner" class="banners-grid flex justify-between four">
+                {% for miniBanner in miniBanners|slice(0, 4) %}
+                    <div class="item swiper-slide">
+                        <a href="{{ miniBanner.link }}" rel="noopener noreferrer" target="{{miniBanner.target}}">
+                            <img {% if notLazy %}class="{{ lazy_class }}" src="{{ asset('img/empty.png') }}" data-{% endif %}src="{{ miniBanner.image }}" alt="Banner">
+                        </a>
+                    </div>
+                {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+    {% endif %}
+    
+

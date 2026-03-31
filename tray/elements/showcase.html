@@ -1,0 +1,65 @@
+{% if type %}
+
+    {% set quantity = not settings.use_performance_mode ? quantity : 8 | default(8) %}
+    {% set slide = slide %}
+
+    {% if type == 'top_seller' %}
+
+        {% set products = Products({
+            'filter': ['available'],
+            'order' : { 'quantity_sold': 'desc' },
+            'limit' : quantity,
+            'categories' : category
+        }) %}
+
+    {% else %}
+
+        {% if rand %}
+            {% set products = Products({
+                'filter': [type, 'available'],
+                'limit' : quantity,
+                'order' : 'rand',
+                'categories' : category,
+            }) %}   
+        {% else %}
+            {% set products = Products({
+                'filter': [type, 'available'],
+                'limit' : quantity, 
+                'categories' : category,
+            }) %}   
+            
+        {% endif %}
+        
+    {% endif %}
+
+    {% if products | length > 0 %}
+        <div id="listagem-produtos" class="section-showcase {{ slide ? 'showcase-slide' : 'showcase-noslide' }}" data-prod-line="{{ settings.showcase_product_line }}">
+            <div class="container">
+                <div class="{{ slide ? 'swiper-container' : 'showcase-content' }}">
+                    <div class="section-header">
+                        <h3 class="title-section">
+                            {{ titleShowcase }}
+                        </h3>
+                    </div>
+    
+                    <div class="list-product flex {{ slide ? 'swiper-wrapper' }}">
+                        {% for item in products %}
+                            <div class="item {{ slide ? 'swiper-slide' }} {{ settings.fixed_actions ? 'item-actions-fixed' }}">
+                                {% element 'snippets/product' {
+                                    product : item,
+                                    slide: slide
+                                } %}
+                            </div>            
+                        {% endfor %}
+                    </div>
+                    {% if slide %}              
+                        <div class="swiper-button-prev"></div>
+                        <div class="swiper-button-next"></div>
+                        <div class="dots"></div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+{% endif %}

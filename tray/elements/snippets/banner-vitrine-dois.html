@@ -1,0 +1,39 @@
+
+{% set lazy_class = swiper ? 'swiper-lazy' : 'lazyload' %}
+{% set show = settings.show_banner_vitrine_2 %}
+{% set bannerVitrineDois = utils.is_mobile ? banners.extra6.slides : banners.extra5.slides %}
+
+    {% if show %}
+        {% if utils.is_mobile ? (settings.vitrine_mobile_03 or settings.vitrine_mobile_04) : (settings.vitrine_03 or settings.vitrine_04) %}   
+            <div class="container">
+                <div class="banners-grid flex justify-between two">
+                    {% for i in 3..4 %}
+                        {% set img_vitrine = (utils.is_mobile ? attribute(settings, 'vitrine_mobile_0'~i) : attribute(settings, 'vitrine_0'~i)) %}
+                        {% set link_vitrine = attribute(settings, 'vitrine_link_0'~i) %}
+
+                        {% if img_vitrine %}
+                        <div class="item">
+                            <a href="{{ link_vitrine }}" rel="noopener noreferrer">
+                                <img {% if notLazy %}class="{{ lazy_class }}" src="{{ asset('img/empty.png') }}" data-{% endif %}src="{{ asset( img_vitrine )|split('?')[0] }}" alt="Banner">
+                            </a>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    {% else %}
+        {% if bannerVitrineDois %}
+            <div class="container">
+                <div class="banners-grid flex justify-between two">
+                    {% for bannerVitrineDois in bannerVitrineDois|slice(0, 2) %}
+                        <div class="item">
+                            <a href="{{ bannerVitrineDois.link }}" rel="noopener noreferrer" target="{{bannerVitrineDois.target}}">
+                                <img {% if notLazy %}class="{{ lazy_class }}" src="{{ asset('img/empty.png') }}" data-{% endif %}src="{{ bannerVitrineDois.image }}" alt="Banner">
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    {% endif %}

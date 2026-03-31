@@ -1,0 +1,31 @@
+    {% set show = settings.show_banner_footer %}
+    {% set bannerFooter = utils.is_mobile ? banners.extra9 : banners.footer %}
+    {% set lazy_class = swiper ? 'swiper-lazy' : 'lazyload' %}
+
+    {% if show %}
+        {% set img_footer = utils.is_mobile ? attribute(settings, 'banner_footer_mobile_img') : attribute(settings, 'banner_footer_img') %}
+        {% if img_footer %}
+        <div class="container">
+            <div class="banners-footer flex justify-between">
+                    <div class="item">
+                        <a href="{{ settings.banner_footer_link }}" rel="noopener noreferrer">
+                            <img {% if notLazy %}class="{{ lazy_class }}" src="{{ asset('img/empty.png') }}" data-{% endif %}src="{{ asset( img_footer )|split('?')[0] }}" alt="Banner">
+                        </a>
+                    </div>
+            </div>
+        </div>
+        {% endif %}
+    {% else %}
+        {% if bannerFooter %}
+        <div class="container">
+            <div class="banners-footer flex justify-between">
+                <div class="item">
+                    <a href="{{ bannerFooter.link }}" rel="noopener noreferrer" target="{{ bannerFooter.target }}">
+                        <img {% if notLazy %}class="{{ lazy_class }}" src="{{ asset('img/empty.png') }}" data-{% endif %}src="{{ bannerFooter.src }}" alt="Banner">
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+    {% endif %}

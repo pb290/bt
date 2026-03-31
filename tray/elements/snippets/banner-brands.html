@@ -1,0 +1,31 @@
+
+{% set lazy_class = swiper ? 'swiper-lazy' : 'lazyload' %}
+
+{% if settings.brands and not settings.use_performance_mode %}
+    <div id="banner-brands">
+        <div class="container swiper-container">
+            <div class="section-header">
+                <h2 class="title-section flex">
+                    {{ settings.brand_title}}
+                </h2>
+            </div>
+            <div class="brands-slide swiper-wrapper flex justify-between">
+                {% for i in 1..10 %}
+                    {% set img_brand = attribute(settings, 'brand_'~ ("%02d"|format(i))) %}
+                    {% set brand_alt = 'Banner Brand ' ~ ("%02d"|format(i)) %}
+                    {% set brand_link =  attribute(settings, 'brand_link_'~ ("%02d"|format(i))) %}
+                    
+                    <div class="item swiper-slide">
+
+                        <a href="{{ brand_link }}" rel="noopener noreferrer">
+                            <img {% if notLazy %}class="{{ lazy_class }}" src="{{ asset('img/empty.png') }}" data-{% endif %}src="{{ asset( img_brand )|split('?')[0] }}" alt="{{ brand_alt }}">
+                        </a>
+
+                    </div>
+
+                {% endfor %}
+            </div>
+            <div class="dots"></div>
+        </div>
+    </div>
+{% endif %}

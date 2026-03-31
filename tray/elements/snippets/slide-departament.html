@@ -1,0 +1,89 @@
+{% set lazy_class = swiper ? 'swiper-lazy' : 'lazyload' %}
+{% set show = settings.show_navegue_categoria %}
+{% set slide_departaments = utils.is_mobile ? banners.extra8.slides : banners.extra7.slides %}
+{% set quantDepart = 0 %}
+
+{% for i in 1..10 %}
+   {% set img_navegue = i == '10'   ? (utils.is_mobile ? attribute(settings, 'categoria_mobile_'~i) : attribute(settings, 'categoria_'~i)) : (utils.is_mobile ? attribute(settings, 'categoria_mobile_0'~i) : attribute(settings, 'categoria_0'~i)) %}
+   {% if img_navegue %}
+      {% set quantDepart = quantDepart + 1 %}
+   {% endif %}
+{% endfor %}
+
+{% if not settings.use_performance_mode %}
+   {% if show %}
+      <div class="box-slide">
+         <div class="container">
+            <div class="section-header">
+               <h2 class="title-section">
+                  {{settings.navegue_categoria_nome}}
+               </h2>
+            </div>
+            <div class="{{quantDepart > (utils.is_mobile ? 3 : 4) ? 'swiper-container' : ''}}">
+               <div class="categorias-itens swiper-wrapper">
+                  
+                  {% for i in 1..10 %}
+                     {% set img_navegue_cat = i == '10'   ? (utils.is_mobile ? attribute(settings, 'categoria_mobile_'~i) : attribute(settings, 'categoria_'~i)) : (utils.is_mobile ? attribute(settings, 'categoria_mobile_0'~i) : attribute(settings, 'categoria_0'~i)) %}
+                     {% set link_navegue_cat = i == '10'  ? attribute(settings, 'categoria_link_'~i) : attribute(settings, 'categoria_link_0'~i) %}
+                     {% set title_navegue_cat = i == '10' ? attribute(settings, 'categoria_title_'~i) : attribute(settings, 'categoria_title_0'~i) %}
+
+                     {% if img_navegue_cat %}
+                        <div class="item swiper-slide">
+                           <a href="{{ link_navegue_cat }}">
+                              <div class="categoria-imagem">
+                                 <img  {% if notLazy %}class="{{ lazy_class }}"  src="{{ asset('img/empty.png') }}" data-{% endif %}src="{{ asset(img_navegue_cat) }}" alt="{{title_navegue_cat}}">
+                              </div>
+                              <p>{{title_navegue_cat}}</p>
+                           </a>
+                        </div>
+                     {% endif %}
+                  {% endfor %}
+               </div>
+               <div class="swiper-button-prev"></div>
+               <div class="swiper-button-next"></div>
+               <div class="dots">
+               </div>
+            </div>
+         </div>
+      </div>
+   {% else %}
+
+      {% if slide_departaments %}
+         <div class="box-slide">
+            <div class="container">
+               <div class="section-header">
+                  <h2 class="title-section">
+                     {{settings.navegue_categoria_nome}}
+                  </h2>
+               </div>
+               <div class="{{slide_departaments|length > (utils.is_mobile ? 3 : 4) ? 'swiper-container' : ''}}">
+                  <div class="categorias-itens swiper-wrapper">
+                     {% for departament in slide_departaments %}
+                        {% set img_navegue_cat = departament.image %}
+                        {% set link_navegue_cat = departament.link %}
+                        {% set title_navegue_cat = departament.label %}
+
+                        {% if img_navegue_cat %}
+                           <div class="item swiper-slide">
+                              <a href="{{ link_navegue_cat }}" target="{{departament.target}}">
+                                 <div class="categoria-imagem">
+                                    <img  {% if notLazy %}class="{{ lazy_class }}"  src="{{ asset('img/empty.png') }}" data-{% endif %}src="{{ img_navegue_cat }}" alt="{{title_navegue_cat}}">
+                                 </div>
+                                 <p>{{title_navegue_cat}}</p>
+                              </a>
+                           </div>
+                        {% endif %}
+                     {% endfor %}
+                  </div>
+                  <div class="swiper-button-prev"></div>
+                  <div class="swiper-button-next"></div>
+                  <div class="dots">
+                  </div>
+               </div>
+            </div>
+         </div>
+      {% endif %}
+      
+   {% endif%}
+
+{% endif %}

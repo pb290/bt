@@ -1,0 +1,27 @@
+{% if product.available %}
+<span id="span_erro_carrinho" class="blocoAlerta" style="display: none;">Selecione uma opção para variação do produto</span>
+<div class="tray-buy-button" id="product-form-box">
+    <div data-app="product.quantity" id="quantidade" class="product-quantity-content">
+        <label>Quantidade:</label>      
+        <input type="button" class="product-quantity-minus" value='-' onclick="process(-1)" />
+        <input id="quant" name="quant" class="product-quantity-input text" size="1" type="text" value="1" maxlength="5" />
+        <input type="button" class="product-quantity-plus" value='+' onclick="process(1)">
+    </div>
+    <button type="submit" id="button-buy" class="product-quantity-buy botao-commerce botao-comprar">Comprar</button>
+</div>
+
+<script type="text/javascript">
+    function process(quant){
+        var value = parseInt(document.getElementById("quant").value);
+        value+=quant;
+        if(value < 1){
+        document.getElementById("quant").value = 1;
+        }else{
+        document.getElementById("quant").value = value;
+        }
+    }
+</script>
+{% endif %}
+
+
+

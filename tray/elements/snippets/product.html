@@ -1,0 +1,158 @@
+{% set hover_class = product.available and (product.stock > 0 or settings.without_stock_sale) and not product.upon_request ? 'show-down' : '' %}
+<div class="product {{ hover_class }}" {{ product.data_tray_ga4 }}>
+
+    {% if pages.current == 'catalog' and settings.compare %}
+        <div class="compare-buttons">
+
+            <a href="{{ links.compare_delete ~ product.id }}" class="flex justify-center align-center {{ not product.compare ? 'compare-hidden' }}" data-compare="remove">
+                <span class="filter-checkbox checked"></span>
+                {{ Translation("remover_comparar") }}
+            </a>
+
+            <a href="{{ links.compare_add ~ product.id }}" class="flex justify-center align-center {{ product.compare ? 'compare-hidden' }}" data-compare="add">
+                <span class="filter-checkbox"></span>
+                {{ Translation("comparar_produto") }}
+            </a>
+
+        </div>
+    {% endif %}
+
+    <div class="image">
+        {% set discount = product.price_offer > 0 ? (100 - (product.price_offer / product.price) * 100) : false %}
+        {% set image_class = slide and pages.current == 'home' ? 'swiper-lazy' : 'lazyload' %}
+    
+        <a href="{{ product.link }}" class="space-image {{ settings.showcase_product_format }}">
+            
+            {% if slide and pages.current == 'home' %}              
+                <div class="swiper-lazy-preloader" style="opacity: .4"></div>
+            {% endif %}
+
+            {% if not utils.is_mobile %}
+                {% set firstImage = settings.showcase_product_image and not settings.use_performance_mode ? product.images[0].full : product.images[0].large  %}
+            {% else %}
+                {% set firstImage = settings.showcase_product_image and not settings.use_performance_mode ? product.images[0].large : product.images[0].medium  %}
+            {% endif %}
+
+
+            <img class="{{ image_class }} {{ settings.show_image_hover and product.images[1] and not utils.is_mobile ? 'primary-image' : 'no-hover' }}" src="{{ asset('img/empty.png') }}" data-src="{{ settings.showcase_product_image and not settings.use_performance_mode ? product.images[0].full :  product.images[0].large }}" alt="{{ product.name }}">
+            
+             {% if settings.show_image_hover and not utils.is_mobile %}
+                {% set secondImage = settings.showcase_product_image and not settings.use_performance_mode ? product.images[1].full : product.images[1].large  %}
+                <img class="{{ image_class }} hover-image" src="{{ asset('img/empty.png') }}" data-src="{{secondImage}}" alt="{{ product.name }}">
+            {% endif %}
+        </a>
+        {% if settings.show_product_seals_on_listing %}
+            {% element 'snippets/product-tags' { 'product': product } %}
+        {% endif %}
+
+        {% if settings.show_product_list_promotion and not settings.use_performance_mode %}   
+            {% if product.available and product.stock > 0 and product.price_offer and product.end_promotion != '0000-00-00' %}
+                    <div class="plugoo-countdown">
+                        <div>
+                            <div class="pg-icon">
+                                <svg width="24px" height="24px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.486 2 2 6.486 2 12s4.486 10 10 10 10-4.486 10-10S17.514 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8z"/><path d="M13 7h-2v5.414l3.293 3.293 1.414-1.414L13 11.586z"/></svg>
+                            </div>
+                            <div class="pg-timer">
+                                <div class="pg-timer-title">Oferta termina em:</div>
+                                <div class="pg-timer-content" data-start="{{ product.start_promotion  }}" data-end="{{ product.end_promotion }}">
+                                    <div id="pg-timer-added"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <a class="product-info" href="{{ product.link }}">
+
+        <h3 class="product-name">
+            {{ product.name }}
+        </h3>
+
+        {% if settings.show_product_review %}
+            {% element 'snippets/rating' {
+                'review': product.ranking,
+                'number': true,
+                'total' : false
+            } %}
+        {% endif %}
+
+
+        <div class="product-price">
+            {% if product.available and (product.stock > 0 or settings.without_stock_sale) and not product.upon_request %}
+                {% if discount %}
+                    <div class="tag-list tag-discount">
+                        <span class="discount-value">
+                            <svg viewBox="0 0 12 12" width="6" height="7" fill="#fff"><path fill="inherit" d="M.813 5.647a.5.5 0 01.707 0L5.5 9.628V1.166a.5.5 0 111 0v8.461l3.98-3.98a.5.5 0 01.637-.057l.07.058a.5.5 0 010 .707l-4.833 4.832a.508.508 0 01-.019.018l-.027.022a.379.379 0 01-.044.031l-.03.017a.363.363 0 01-.08.034.398.398 0 01-.08.018.45.45 0 01-.063.006H5.99a.503.503 0 01-.061-.005l.072.005a.502.502 0 01-.151-.023l-.023-.008-.015-.006a.496.496 0 01-.048-.022l-.015-.01-.01-.004a.498.498 0 01-.051-.037l-.017-.015a.232.232 0 01-.025-.022L.813 6.354a.5.5 0 010-.707z"></path></svg>
+                            {{ discount | number_format }}%
+                        </span>
+                    </div>
+                {% endif %}
+
+                {% element 'snippets/product-price' { 'product': product } %}
+
+            {% elseif product.upon_request %}
+
+                {% element 'snippets/product-message' { 'product_message': 'Sob consulta', 'know_more' : 'Saiba mais' } %}
+
+            {% elseif product.stock <= 0 %}
+
+                {% element 'snippets/product-message' {  'product_message': 'Esse acabou :(', 'know_more' : 'Avise-me quando chegar' } %}
+
+            {% else %}
+
+                {% element 'snippets/product-message' {  'product_message': 'Esse acabou :(', 'know_more' : 'Avise-me quando chegar'  } %}
+
+            {% endif %}
+        </div>    
+
+        
+    </a>
+
+    
+    <div class="actions {{ settings.fixed_actions ? 'actions-fixed' }}">
+
+        {% if product.available and (product.stock > 0 or settings.without_stock_sale) and not product.upon_request %}
+                        
+            {% if settings.fastBuy and product.has_variation == 0 and product.is_kit == 0 %}
+            
+                <div class="flex">
+                    <div data-app="product.quantity" class="qtd-prod flex">
+                        <button type="button" data-app="product.qty" data-action="minus" data-product ="{{ product.id }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M5 10a1 1 0 011-1h8a1 1 0 110 2H6a1 1 0 01-1-1z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                        <input type="number" class="form-control" min="1" max="99" step="1" name="qty" id="quant qtd-prod-id-{{ product.id }}" value="1" size="3">
+                        <button type="button" data-app="product.qty" data-action="plus" data-product ="{{ product.id }}" >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <form type="submit" class="add-to-cart botao" data-app="product.buy-button" data-product ="{{ product.id }}" >
+                    Comprar
+                    </form>
+                </div>
+
+                {% if settings.show_whats_prod_listing %}
+                    {% element 'snippets/whats-order' { 'product': product } %}
+                {% endif %}
+
+            {% else %}
+                
+                <a class="product-button" href="{{ product.link }}">
+                    Ver produtos
+                </a>
+                
+                {% if settings.show_whats_prod_listing %}
+                    {% element 'snippets/whats-order' { 'product': product } %}
+                {% endif %}
+            {% endif %}
+
+        {% endif %}
+    </div>
+
+</div>
